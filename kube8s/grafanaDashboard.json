@@ -1,0 +1,222 @@
+{
+  "title": "Container Guardian - Complete Monitoring",
+  "description": "Monitor PIDs, FDs, Inodes, and Disk usage for all pods",
+  "tags": ["kubernetes", "container", "guardian", "limits"],
+  "timezone": "browser",
+  "refresh": "30s",
+  "panels": [
+    {
+      "title": "PIDs Usage by Pod",
+      "type": "table",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {
+          "expr": "pod_pids_count > 0",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          },
+          "mappings": [],
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "orange", "value": 80},
+              {"color": "red", "value": 90}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "PIDs Count Over Time",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {
+          "expr": "pod_pids_count",
+          "legendFormat": "{{pod}} - {{namespace}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "orange", "value": 80},
+              {"color": "red", "value": 95}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "FDs Open",
+      "type": "gauge",
+      "gridPos": {"x": 0, "y": 8, "w": 6, "h": 6},
+      "targets": [
+        {
+          "expr": "pod_fds_open",
+          "legendFormat": "FDs"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 500,
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "orange", "value": 300},
+              {"color": "red", "value": 450}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "Inodes Usage %",
+      "type": "gauge",
+      "gridPos": {"x": 6, "y": 8, "w": 6, "h": 6},
+      "targets": [
+        {
+          "expr": "pod_inodes_usage_percent",
+          "legendFormat": "Inodes"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "orange", "value": 70},
+              {"color": "red", "value": 85}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "Disk Usage %",
+      "type": "gauge",
+      "gridPos": {"x": 12, "y": 8, "w": 6, "h": 6},
+      "targets": [
+        {
+          "expr": "pod_disk_usage_percent",
+          "legendFormat": "Disk"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "orange", "value": 70},
+              {"color": "red", "value": 85}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "Active Alerts",
+      "type": "alertlist",
+      "gridPos": {"x": 18, "y": 8, "w": 6, "h": 6},
+      "targets": [{"expr": ""}],
+      "options": {
+        "alertName": "Container Guardian Alerts",
+        "show": "current"
+      }
+    },
+    {
+      "title": "FDs Over Time",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 14, "w": 12, "h": 7},
+      "targets": [
+        {
+          "expr": "pod_fds_open",
+          "legendFormat": "{{pod}} - {{namespace}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      }
+    },
+    {
+      "title": "Inodes Over Time",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 14, "w": 12, "h": 7},
+      "targets": [
+        {
+          "expr": "pod_inodes_usage_percent",
+          "legendFormat": "{{pod}} - {{namespace}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        }
+      }
+    },
+    {
+      "title": "PID Limit vs Current",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 21, "w": 12, "h": 7},
+      "targets": [
+        {
+          "expr": "pod_pids_count",
+          "legendFormat": "Current PIDs - {{pod}}"
+        },
+        {
+          "expr": "pod_pid_limit",
+          "legendFormat": "PID Limit - {{pod}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      }
+    },
+    {
+      "title": "Pod Selector",
+      "type": "row",
+      "gridPos": {"x": 0, "y": 28, "w": 24, "h": 2},
+      "title": "All Pods Overview"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "namespace",
+        "type": "query",
+        "query": "label_values(pod_pids_count, namespace)",
+        "refresh": 2
+      },
+      {
+        "name": "pod",
+        "type": "query",
+        "query": "label_values(pod_pids_count{namespace=\"$namespace\"}, pod)",
+        "refresh": 2
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  }
+}

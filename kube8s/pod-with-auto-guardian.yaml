@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-app
+  labels:
+    app: my-app
+    monitoring: auto  # أي Pod يحمل هذا الـ label سيتم مراقبته
+spec:
+  shareProcessNamespace: true  # 👈 المفتاح السحري
+  
+  containers:
+  - name: app
+    image: nginx:latest
+    imagePullPolicy: Never
+    
+  - name: guardian-auto
+    image: container-guardian:latest
+    imagePullPolicy: Never
+    ports:
+    - containerPort: 8080
+      name: metrics
+    securityContext:
+      capabilities:
+        add:
+        - SYS_PTRACE  # فقط ما يحتاجه nsenter
+    volumeMounts:
+    - name: proc
+      mountPath: /proc
+    - name: serviceaccount
+      mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      readOnly: true
+  
+  volumes:
+  - name: proc
+    hostPath:
+      path: /proc
+  - name: serviceaccount
+    projected:
+      sources:
+      - serviceAccountToken:
+          path: token
+      - configMap:
+          name: kube-root-ca.crt
+          items:
+          - key: ca.crt
+            path: ca.crt
+      - downwardAPI:
+          items:
+          - path: namespace
+            fieldRef:
+              fieldPath: metadata.namespace

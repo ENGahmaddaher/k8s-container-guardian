@@ -1,0 +1,61 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: container-guardian-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+  - name: container-guardian
+    interval: 30s
+    rules:
+    - alert: HighPIDUsage
+      expr: (pod_pids_count / pod_pid_limit) > 0.8
+      for: 2m
+      labels:
+        severity: warning
+        team: devops
+      annotations:
+        summary: "⚠️ Pod {{ $labels.pod }} is running out of PIDs"
+        description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is using {{ $value | humanizePercentage }} of its PID limit ({{ $labels.pod_pids_count }} / {{ $labels.pod_pid_limit }}). Consider increasing limits or checking for process leaks."
+
+    - alert: HighFDsUsage
+      expr: pod_fds_open > 500
+      for: 2m
+      labels:
+        severity: warning
+        team: devops
+      annotations:
+        summary: "⚠️ Pod {{ $labels.pod }} has too many open files"
+        description: "Pod {{ $labels.pod }} has {{ $value }} open file descriptors. This may indicate a file descriptor leak."
+
+    - alert: HighInodesUsage
+      expr: pod_inodes_usage_percent > 80
+      for: 5m
+      labels:
+        severity: critical
+        team: devops
+      annotations:
+        summary: "🚨 Pod {{ $labels.pod }} inodes critically high"
+        description: "Pod {{ $labels.pod }} inodes usage is {{ $value }}%. The pod may crash soon. Check for too many small files or logs."
+
+    - alert: HighDiskUsage
+      expr: pod_disk_usage_percent > 85
+      for: 5m
+      labels:
+        severity: warning
+        team: devops
+      annotations:
+        summary: "⚠️ Pod {{ $labels.pod }} disk space critically high"
+        description: "Pod {{ $labels.pod }} disk usage is {{ $value }}%. The pod may run out of space soon."
+
+    - alert: GuardianMetricsMissing
+      expr: absent(pod_pids_count)
+      for: 5m
+      labels:
+        severity: critical
+        team: devops
+      annotations:
+        summary: "🚨 Container Guardian metrics are missing!"
+        description: "No pod_pids_count metric found. Guardian sidecar may not be running or ServiceMonitor is not configured correctly."
