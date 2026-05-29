@@ -10,17 +10,18 @@
 ---
 
 ## 📋 **What Problem Does It Solve?**
-┌─────────────────────────────────────────────────────────────┐
-│ Your Pod is RUNNING but slowly dying without any logs │
-│ │
-│ ❌ CPU is normal ❌ Memory is normal │
-│ ❌ No errors in logs ❌ No OOM kills │
-│ │
-│ ⚠️ But 30% of requests are failing with 503 │
-│ ⚠️ Pod restarts every few hours for "no reason" │
-└─────────────────────────────────────────────────────────────┘
 
-text
+Your Pod is RUNNING but slowly dying without any logs
+
+ ❌ CPU is normal ❌ Memory is normal
+ ❌ No errors in logs ❌ No OOM kills
+
+
+
+ ⚠️ But 30% of requests are failing with 503
+ ⚠️ Pod restarts every few hours for "no reason"
+
+
 
 **Container Guardian monitors the HIDDEN limits that standard tools miss:**
 
@@ -47,25 +48,31 @@ text
 cd src
 docker build -t container-guardian:latest .
 kind load docker-image container-guardian:latest --name your-cluster
+```
 Step 2: Deploy Everything
-bash
+```
 kubectl apply -f service.yaml
 kubectl apply -f servicemonitor.yaml
 kubectl apply -f pod-with-auto-guardian.yaml
 kubectl apply -f prometheus-rule-test.yaml
 kubectl apply -f secretSlack.yaml   # ⚠️ Edit with your Slack webhook first
+```
 Step 3: Access Grafana Dashboard
-bash
+```
 kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
+```
 # Open http://localhost:3000 (admin/admin)
 # Import grafanaDashboard.json
 Step 4: Verify It's Working
-bash
+```
 # Check metrics are being collected
 kubectl exec -it my-app -c guardian-auto -- wget -qO- http://localhost:8080/metrics
+```
 
 # Check Prometheus targets
+```
 kubectl port-forward -n monitoring svc/prometheus-operated 9090:9090
+```
 # Open http://localhost:9090/targets → look for "my-app-metrics" (should be UP)
 📊 Metrics Exported
 Metric	Description	Example Value	Warning Threshold
@@ -81,8 +88,9 @@ HighFDsUsage	Pod has >500 open files for 2 minutes	⚠️ Warning
 HighInodesUsage	Inodes usage >80% for 5 minutes	🔴 Critical
 HighDiskUsage	Disk usage >85% for 5 minutes	⚠️ Warning
 GuardianMetricsMissing	No metrics for 5 minutes	🔴 Critical
+
 📁 Project Structure
-text
+```
 container-guardian/
 ├── src/
 │   ├── limit.js           # 🟢 Node.js metrics collector (~200 lines)
@@ -96,6 +104,7 @@ container-guardian/
 │   ├── secretSlack.yaml              # Slack webhook secret
 │   └── grafanaDashboard.json         # Pre-configured dashboard
 └── README.md
+```
 ⚙️ How It Works (Technical Deep Dive)
 Auto-Discovery (No Configuration Needed)
 The sidecar automatically detects:
@@ -131,7 +140,7 @@ Node.js 18+ (for building only)
 Docker (for building image)
 
 📈 Grafana Dashboard Preview
-text
+```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │  🛡️ Container Guardian - Complete Monitoring                                │
 ├─────────────────────────────────────────────────────────────────────────────┤
