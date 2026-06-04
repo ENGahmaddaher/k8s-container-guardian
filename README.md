@@ -33,8 +33,6 @@ Your Pod is RUNNING but slowly dying without any logs
 | **Disk Usage** | ✅ 40% free | 🔴 85% used |
 
 ---
-![real GLab](./assets/Grafana_01.png)
-
 
 ![real GLab](./assets/Grafana-AlertRules.png)
 
