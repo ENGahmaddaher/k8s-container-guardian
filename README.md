@@ -21,7 +21,7 @@ Your Pod is RUNNING but slowly dying without any logs
  ⚠️ But 30% of requests are failing with 503
  ⚠️ Pod restarts every few hours for "no reason"
 
-
+![real GLab](./assets/Grafana_01.png)
 
 **Container Guardian monitors the HIDDEN limits that standard tools miss:**
 
